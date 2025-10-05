@@ -9,7 +9,6 @@ module.exports = {
     './app/**/*.{ts,tsx}',
     './src/**/*.{ts,tsx}',
   ],
-  prefix: "",
   theme: {
     container: {
       center: true,
@@ -19,48 +18,55 @@ module.exports = {
       },
     },
     extend: {
-      // Fonte principal Poppins
       fontFamily: {
         sans: ["Poppins", ...fontFamily.sans],
       },
-      // Paleta de cores baseada na imagem
       colors: {
-        border: "#E5E7EB", // Cinza claro para bordas
+        border: "#E5E7EB",
         input: "#E5E7EB",
-        ring: "#4E5283",
-        background: "#FFFFFF", // Fundo branco
-        foreground: "#111827", // Texto principal escuro
+        ring: "#A9BCA4",
+        background: "#FFFFFF",
+        foreground: "#1C1C1C",
 
         primary: {
-          DEFAULT: "#4E5283", // Verde escuro/forte
+          DEFAULT: "#4E9E51", 
           foreground: "#FFFFFF",
         },
         secondary: {
-          DEFAULT: "#7871AA", // Verde médio
-          foreground: "#FFFFFF",
+          DEFAULT: "#A9BCA4",
+          foreground: "#1C1C1C",
         },
         destructive: {
           DEFAULT: "#EF4444",
           foreground: "#FFFFFF",
         },
         muted: {
-          DEFAULT: "#F3F4F6",
+          DEFAULT: "#F6F5F3",
           foreground: "#6B7280",
         },
         accent: {
-          DEFAULT: "#F3F4F6",
-          foreground: "#111827",
+          DEFAULT: "#F5A623",
+          foreground: "#1C1C1C",
         },
         popover: {
           DEFAULT: "#FFFFFF",
-          foreground: "#111827",
+          foreground: "#1C1C1C",
         },
         card: {
           DEFAULT: "#FFFFFF",
-          foreground: "#111827",
+          foreground: "#1C1C1C",
         },
-        streak: {
-          done: "#4E5283", // cor para marcar dias concluídos
+
+        dark: {
+          background: "#0E0E0E",      
+          surface: "#1A1A1A",        
+          border: "#2E2E2E",         
+          primary: "#5AC46D",          
+          primaryMuted: "#A9BCA4",    
+          accent: "#F5A623",           
+          text: "#F5F5F5",            
+          textMuted: "#BFBFBF",        
+          error: "#E57373",           
         },
       },
       keyframes: {
@@ -76,6 +82,10 @@ module.exports = {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+      },
+      boxShadow: {
+        glow: "0 0 10px rgba(90, 196, 109, 0.25)", 
+        soft: "0 1px 3px rgba(0, 0, 0, 0.25)",
       },
     },
   },

@@ -1,4 +1,3 @@
-// src/components/ui/card.tsx
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
@@ -10,7 +9,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border bg-card text-card-foreground shadow-sm",
+      "rounded-2xl border border-white/20 bg-card/50 text-card-foreground shadow-lg backdrop-blur-lg",
       className
     )}
     {...props}
