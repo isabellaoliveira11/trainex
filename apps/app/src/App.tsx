@@ -5,6 +5,14 @@ import { HomePage } from "./pages/HomePage"
 import { LoginPage } from "./pages/LoginPage"
 import { RegisterPage } from "./pages/RegisterPage"
 
+import { WorkoutIndex } from "./pages/workout"
+import { PlanDetail } from "./pages/workout/plan-detail" 
+import { SelectExercises } from "./pages/workout/select-exercises" 
+import { WorkoutDetail } from "./pages/workout/workout-detail" 
+import { StartWorkout } from "./pages/workout/start-workout" 
+import { ExerciseDetail } from "./pages/workout/exercise-detail"
+
+
 const PlaceholderPage = ({ title }: { title: string }) => (
   <main className="flex-grow p-6 text-center">
     <h1 className="text-3xl font-bold text-slate-800">{title}</h1>
@@ -16,11 +24,25 @@ const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/workout", element: <PlaceholderPage title="Treino" /> },
-      { path: "/progress", element: <PlaceholderPage title="Progresso" /> },
-      { path: "/profile", element: <PlaceholderPage title="Perfil" /> },
+
+      {
+        path: "workout",
+        children: [
+          { index: true, element: <WorkoutIndex /> }, 
+          { path: ":id", element: <PlanDetail /> }, 
+          { path: ":id/select", element: <SelectExercises /> }, 
+          { path: ":id/workout/:workoutId", element: <WorkoutDetail /> }, 
+          { path: ":id/workout/:workoutId/start", element: <StartWorkout /> },
+          { path: ":id/workout/:workoutId/exercise/:exerciseId", element: <ExerciseDetail /> },
+
+        ],
+      },
+
+      { path: "progress", element: <PlaceholderPage title="Progresso" /> },
+      { path: "profile", element: <PlaceholderPage title="Perfil" /> },
     ],
   },
+
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
 ])

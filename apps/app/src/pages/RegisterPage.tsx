@@ -1,6 +1,3 @@
-// src/pages/RegisterPage.tsx
-
-// CORRIGIDO: Usando caminhos relativos
 import { Button } from "../components/ui/button"
 import {
   Card,
