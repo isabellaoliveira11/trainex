@@ -4,10 +4,18 @@ import { Button } from "../../components/ui/button"
 import { Card } from "../../components/ui/card"
 import { ChevronLeft, PlusCircle, Dumbbell, Trash2, X, PlayCircle } from "lucide-react"
 
+interface Exercise {
+  id: number
+  name: string
+  muscleGroup: string
+  completed?: boolean
+}
+
 interface Workout {
   id: number
   name: string
   exercises: number
+  exerciseList?: Exercise[]
 }
 
 interface WorkoutPlan {
@@ -23,11 +31,15 @@ export function PlanDetail() {
   const [plan, setPlan] = useState<WorkoutPlan | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [newWorkoutName, setNewWorkoutName] = useState("")
+  const [history, setHistory] = useState<Record<string, any[]>>({})
 
   useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("workoutPlans") || "[]")
-    const found = stored.find((p: WorkoutPlan) => String(p.id) === id)
+    const storedPlans = JSON.parse(localStorage.getItem("workoutPlans") || "[]")
+    const found = storedPlans.find((p: WorkoutPlan) => String(p.id) === id)
     setPlan(found || null)
+
+    const storedHistory = JSON.parse(localStorage.getItem("exerciseHistory") || "{}")
+    setHistory(storedHistory)
   }, [id])
 
   const handleAddWorkout = () => {
@@ -37,12 +49,10 @@ export function PlanDetail() {
       id: Date.now(),
       name: newWorkoutName.trim(),
       exercises: 0,
+      exerciseList: [],
     }
 
-    const updatedPlan = {
-      ...plan,
-      workouts: [...plan.workouts, newWorkout],
-    }
+    const updatedPlan = { ...plan, workouts: [...plan.workouts, newWorkout] }
 
     const allPlans = JSON.parse(localStorage.getItem("workoutPlans") || "[]")
     const updatedList = allPlans.map((p: WorkoutPlan) =>
@@ -53,8 +63,6 @@ export function PlanDetail() {
     setPlan(updatedPlan)
     setNewWorkoutName("")
     setIsModalOpen(false)
-
-    navigate(`/workout/${plan.id}/select`)
   }
 
   const handleDeleteWorkout = (workoutId: number) => {
@@ -69,6 +77,14 @@ export function PlanDetail() {
 
     localStorage.setItem("workoutPlans", JSON.stringify(updatedList))
     setPlan(updatedPlan)
+  }
+
+  const getCompletedExercises = (workout: Workout) => {
+    if (!workout.exerciseList) return 0
+    return workout.exerciseList.filter((ex) => {
+      const key = `${id}-${workout.id}-${ex.id}`
+      return history[key]?.length > 0
+    }).length
   }
 
   if (!plan) {
@@ -96,47 +112,50 @@ export function PlanDetail() {
         <div className="w-6" />
       </header>
 
+      {/* Conteúdo */}
       <main className="flex-grow p-6 space-y-6 pb-28">
-        {/* Info do plano */}
-        <div className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500">
           Criado em {new Date(plan.createdAt).toLocaleDateString("pt-BR")}
-        </div>
+        </p>
 
-        {/* Lista de treinos */}
-        <div>
-          <h2 className="text-lg font-bold text-slate-800 mb-3">Treinos deste plano</h2>
+        <h2 className="text-lg font-bold text-slate-800 mb-3">Treinos deste plano</h2>
 
-          {plan.workouts.length === 0 ? (
-            <p className="text-slate-500 text-sm">Nenhum treino adicionado ainda.</p>
-          ) : (
-            <div className="space-y-3">
-              {plan.workouts.map((w) => (
+        {plan.workouts.length === 0 ? (
+          <p className="text-slate-500 text-sm">Nenhum treino adicionado ainda.</p>
+        ) : (
+          <div className="space-y-3">
+            {plan.workouts.map((w) => {
+              const completed = getCompletedExercises(w)
+              return (
                 <Card
                   key={w.id}
-                  className="flex items-center justify-between p-4 border border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition"
+                  className="flex items-center justify-between p-4 border border-slate-200 bg-white shadow-sm hover:border-lime-300 transition"
                 >
                   <div>
                     <p className="font-semibold text-slate-900">{w.name}</p>
-                    <p className="text-xs text-slate-500">{w.exercises} exercícios</p>
+                    <p className="text-xs text-slate-500">
+                      {w.exercises} exercícios • {completed} concluídos
+                    </p>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {/* Botão Começar */}
+                    {/* 🔹 Botão de abrir treino */}
                     <Button
                       size="sm"
-                      variant="default"
                       onClick={() =>
-                        navigate(`/workout/${plan.id}/workout/${w.id}/start`)
+                        w.exerciseList && w.exerciseList.length > 0
+                          ? navigate(`/workout/${plan.id}/workout/${w.id}`)
+                          : navigate(`/workout/${plan.id}/select`)
                       }
                       className="bg-lime-600 hover:bg-lime-500 text-white flex items-center gap-1"
                     >
-                      <PlayCircle size={16} /> Começar
+                      <PlayCircle size={16} />
+                      {w.exercises > 0 ? "Abrir" : "Adicionar"}
                     </Button>
 
-                    {/* Ícone de halteres */}
                     <Dumbbell size={18} className="text-lime-600" />
 
-                    {/* Botão Excluir */}
+                    {/* Excluir treino */}
                     <Button
                       size="sm"
                       variant="ghost"
@@ -150,10 +169,10 @@ export function PlanDetail() {
                     </Button>
                   </div>
                 </Card>
-              ))}
-            </div>
-          )}
-        </div>
+              )
+            })}
+          </div>
+        )}
 
         {/* Botão adicionar treino */}
         <Button
@@ -165,7 +184,7 @@ export function PlanDetail() {
         </Button>
       </main>
 
-      {/* Modal para adicionar treino */}
+      {/* Modal novo treino */}
       {isModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50">
           <div className="bg-white rounded-2xl shadow-lg w-[90%] max-w-md p-6 relative animate-fade-in">
@@ -184,9 +203,7 @@ export function PlanDetail() {
               type="text"
               placeholder="Ex: Treino A"
               value={newWorkoutName}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setNewWorkoutName(e.target.value)
-              }
+              onChange={(e) => setNewWorkoutName(e.target.value)}
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-lime-500"
             />
 

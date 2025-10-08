@@ -6,12 +6,10 @@ import { LoginPage } from "./pages/LoginPage"
 import { RegisterPage } from "./pages/RegisterPage"
 
 import { WorkoutIndex } from "./pages/workout"
-import { PlanDetail } from "./pages/workout/plan-detail" 
-import { SelectExercises } from "./pages/workout/select-exercises" 
-import { WorkoutDetail } from "./pages/workout/workout-detail" 
-import { StartWorkout } from "./pages/workout/start-workout" 
+import { PlanDetail } from "./pages/workout/plan-detail"
+import { SelectExercises } from "./pages/workout/select-exercises"
+import { WorkoutSession } from "./pages/workout/workout-session"  
 import { ExerciseDetail } from "./pages/workout/exercise-detail"
-
 
 const PlaceholderPage = ({ title }: { title: string }) => (
   <main className="flex-grow p-6 text-center">
@@ -31,10 +29,8 @@ const router = createBrowserRouter([
           { index: true, element: <WorkoutIndex /> }, 
           { path: ":id", element: <PlanDetail /> }, 
           { path: ":id/select", element: <SelectExercises /> }, 
-          { path: ":id/workout/:workoutId", element: <WorkoutDetail /> }, 
-          { path: ":id/workout/:workoutId/start", element: <StartWorkout /> },
-          { path: ":id/workout/:workoutId/exercise/:exerciseId", element: <ExerciseDetail /> },
-
+          { path: ":id/workout/:workoutId", element: <WorkoutSession /> },
+          { path: ":id/workout/:workoutId/exercise/:exerciseId", element: <ExerciseDetail /> }, 
         ],
       },
 
