@@ -1,44 +1,63 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
+
+// Layout
 import { AppLayout } from "./components/layout/AppLayout"
 
-import { HomePage } from "./pages/HomePage"
-import { LoginPage } from "./pages/LoginPage"
-import { RegisterPage } from "./pages/RegisterPage"
+// Home
+import { HomePage } from "./screens/Home/HomePage"
 
-import { WorkoutIndex } from "./pages/workout"
-import { PlanDetail } from "./pages/workout/plan-detail"
-import { SelectExercises } from "./pages/workout/select-exercises"
-import { WorkoutSession } from "./pages/workout/workout-session"  
-import { ExerciseDetail } from "./pages/workout/exercise-detail"
+// Auth
+import { LoginPage } from "./pages/auth/LoginPage"
+import { RegisterPage } from "./pages/auth/RegisterPage"
 
-const PlaceholderPage = ({ title }: { title: string }) => (
-  <main className="flex-grow p-6 text-center">
-    <h1 className="text-3xl font-bold text-slate-800">{title}</h1>
-  </main>
-)
+// Workout
+import { WorkoutIndex } from "./screens/Workout/WorkoutIndex"
+import { PlanDetail } from "./screens/Workout/PlanDetail"
+import { SelectExercises } from "./screens/Workout/SelectExercises"
+import { WorkoutSession } from "./screens/Workout/WorkoutSession"
+import { ExerciseDetail } from "./screens/Workout/ExerciseDetail"
+
+// Profile
+import { ProfileIndex } from "./screens/Profile/ProfileIndex"
+
+// Progress
+import { ProgressPage } from "./screens/Progress/ProgressPage"
+
 
 const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
+      // 🏠 Home
       { path: "/", element: <HomePage /> },
 
+      // 💪 Workout
       {
         path: "workout",
         children: [
-          { index: true, element: <WorkoutIndex /> }, 
-          { path: ":id", element: <PlanDetail /> }, 
-          { path: ":id/select", element: <SelectExercises /> }, 
-          { path: ":id/workout/:workoutId", element: <WorkoutSession /> },
-          { path: ":id/workout/:workoutId/exercise/:exerciseId", element: <ExerciseDetail /> }, 
+          { index: true, element: <WorkoutIndex /> },
+          { path: ":id", element: <PlanDetail /> },
+          { path: ":id/select", element: <SelectExercises /> },
+          {
+            path: ":id/workout/:workoutId",
+            element: <WorkoutSession />,
+          },
+          {
+            path: ":id/workout/:workoutId/exercise/:exerciseId",
+            element: <ExerciseDetail />,
+          },
         ],
       },
 
-      { path: "progress", element: <PlaceholderPage title="Progresso" /> },
-      { path: "profile", element: <PlaceholderPage title="Perfil" /> },
+      // 📊 Progresso
+      { path: "progress", element: <ProgressPage /> },
+
+      // 👤 Perfil
+      { path: "profile", element: <ProfileIndex /> },
     ],
   },
 
+  // Auth
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
 ])

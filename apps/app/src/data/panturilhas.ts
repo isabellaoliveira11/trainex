@@ -1,0 +1,22 @@
+export const panturrilhas = [
+  "agachamento-com-sustentacao-e-elevacao-de-panturrilhas.gif",
+  "elevacao-de-panturrilha-com-barra-em-pe.gif",
+  "elevacao-de-panturrilha-com-uma-perna-na-maquina-hack.gif",
+  "elevacao-de-panturrilha-em-maquina-em-pe.gif",
+  "elevacao-de-panturrilha-na-maquina.gif",
+  "elevacao-de-panturrilha-no-leg-press-horizontal.gif",
+  "elevacao-de-panturrilha-no-leg-press.gif",
+  "elevacao-de-panturrilha-no-smith.gif",
+  "elevacao-de-panturrilha-sentado-com-alavanca.gif",
+  "elevacao-de-panturrilha-sentado-com-barra.gif",
+  "elevacao-de-panturrilha-sentado-com-peso.gif",
+  "elevacao-de-panturrilhas-no-hack.gif",
+  "elevacao-de-panturrilhas.gif",
+  "elevacao-unilateral-de-panturrilha-no-leg-press.gif",
+  "levantamento-de-panturrilha-com-alavanca.gif",
+  "levantamento-de-panturrilha-com-apoio-de-banco.gif",
+  "levantamento-de-panturrilha-com-apoio-de-uma-perna.gif",
+  "levantamento-de-panturrilha-com-apoio-e-sobrecarga.gif",
+  "panturrilha-em-pe-no-smith.gif",
+  "panturrilhas-em-pe.gif"
+]
