@@ -10,10 +10,12 @@ import { PlanDetail } from "./pages/workout/plan-detail"
 import { SelectExercises } from "./pages/workout/select-exercises"
 import { WorkoutSession } from "./pages/workout/workout-session"  
 import { ExerciseDetail } from "./pages/workout/exercise-detail"
+import { OnboardingPage } from "./pages/Onboarding/OnboardingPage"
 
 const PlaceholderPage = ({ title }: { title: string }) => (
-  <main className="flex-grow p-6 text-center">
-    <h1 className="text-3xl font-bold text-slate-800">{title}</h1>
+  <main className="flex-grow p-6 text-center h-screen flex flex-col items-center justify-center">
+    <h1 className="text-3xl font-bold text-slate-800 mb-2">{title}</h1>
+    <p className="text-gray-500">Página em construção</p>
   </main>
 )
 
@@ -41,6 +43,9 @@ const router = createBrowserRouter([
 
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
+
+    { path: "/onboarding", element: <OnboardingPage /> },
+
 ])
 
 export default function App() {
