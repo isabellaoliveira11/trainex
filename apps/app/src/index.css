@@ -1,3 +1,32 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
 
+:root {
+  --color-primary: #4E9E51;
+  --color-primary-light: #6BBF43;
+  --color-primary-foreground: #FFFFFF;
+
+  --color-bg: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-text: #1C1C1C;
+  --color-muted: #6B7280;
+
+  --color-border: #E5E7EB;
+  --color-input: #E5E7EB;
+  --color-ring: #A9BCA4;
+}
+
+.dark {
+  --color-primary: #00F6A2;
+  --color-primary-light: #4AFFC8;
+  --color-primary-foreground: #0A0F0F;
+
+  --color-bg: #0A0F0F;
+  --color-card: #111418;
+  --color-text: #E5E7EB;
+  --color-muted: #A9B4BD;
+
+  --color-border: #1F2429;
+  --color-input: #2A3036;
+  --color-ring: #00F6A2;
+}
