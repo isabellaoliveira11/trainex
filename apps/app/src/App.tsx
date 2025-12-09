@@ -1,23 +1,23 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import { AppLayout } from "./components/layout/AppLayout"
 
+// Pages
 import { HomePage } from "./pages/HomePage"
 import { LoginPage } from "./pages/LoginPage"
 import { RegisterPage } from "./pages/RegisterPage"
+import { OnboardingPage } from "./pages/Onboarding/OnboardingPage"
 
+// Features - Workout
 import { WorkoutIndex } from "./pages/workout"
 import { PlanDetail } from "./pages/workout/plan-detail"
 import { SelectExercises } from "./pages/workout/select-exercises"
 import { WorkoutSession } from "./pages/workout/workout-session"  
 import { ExerciseDetail } from "./pages/workout/exercise-detail"
-import { OnboardingPage } from "./pages/Onboarding/OnboardingPage"
+import { WorkoutFinished } from "./pages/workout/WorkoutFinished" 
 
-const PlaceholderPage = ({ title }: { title: string }) => (
-  <main className="flex-grow p-6 text-center h-screen flex flex-col items-center justify-center">
-    <h1 className="text-3xl font-bold text-slate-800 mb-2">{title}</h1>
-    <p className="text-gray-500">Página em construção</p>
-  </main>
-)
+// Features - Progress & Profile
+import { ProgressPage } from "./features/progress/pages/ProgressPage"
+import { ProfilePage } from "./features/profile/pages/ProfilePage"
 
 const router = createBrowserRouter([
   {
@@ -25,27 +25,30 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <HomePage /> },
 
+      // Rotas de Treino
       {
         path: "workout",
         children: [
           { index: true, element: <WorkoutIndex /> }, 
           { path: ":id", element: <PlanDetail /> }, 
           { path: ":id/select", element: <SelectExercises /> }, 
+          { path: ":id/workout/:workoutId/select", element: <SelectExercises />}, 
           { path: ":id/workout/:workoutId", element: <WorkoutSession /> },
           { path: ":id/workout/:workoutId/exercise/:exerciseId", element: <ExerciseDetail /> }, 
+          { path: "finished", element: <WorkoutFinished /> }, 
         ],
       },
 
-      { path: "progress", element: <PlaceholderPage title="Progresso" /> },
-      { path: "profile", element: <PlaceholderPage title="Perfil" /> },
+      // Rotas Principais (Barra de Navegação)
+      { path: "progress", element: <ProgressPage /> },
+      { path: "profile", element: <ProfilePage /> },
     ],
   },
 
+  // Rotas sem Layout (Login, Cadastro, Onboarding)
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
-
-    { path: "/onboarding", element: <OnboardingPage /> },
-
+  { path: "/onboarding", element: <OnboardingPage /> },
 ])
 
 export default function App() {

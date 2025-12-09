@@ -145,7 +145,7 @@ export function PlanDetail() {
                       onClick={() =>
                         w.exerciseList && w.exerciseList.length > 0
                           ? navigate(`/workout/${plan.id}/workout/${w.id}`)
-                          : navigate(`/workout/${plan.id}/select`)
+                          : navigate(`/workout/${plan.id}/workout/${w.id}/select`) // CORREÇÃO APLICADA AQUI
                       }
                       className="bg-lime-600 hover:bg-lime-500 text-white flex items-center gap-1"
                     >
