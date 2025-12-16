@@ -14,7 +14,12 @@ import { ExerciseDetail } from "./features/workouts/pages/ExerciseDetailPage"
 import { WorkoutFinished } from "./features/workouts/pages/WorkoutFinishedPage" 
 
 import { ProgressPage } from "./features/progress/pages/ProgressPage"
+
 import { ProfilePage } from "./features/profile/pages/ProfilePage"
+import { MeasurementsPage } from "./features/profile/pages/MeasurementsPage"
+import { ProfileEditPage } from "./features/profile/pages/ProfileEditPage"
+import { SettingsPage } from "./features/profile/pages/SettingsPage"
+import { MeasureEditorPage } from "./features/profile/pages/MeasureEditorPage"
 
 const router = createBrowserRouter([
   {
@@ -32,12 +37,27 @@ const router = createBrowserRouter([
           { path: ":id/workout/:workoutId/select", element: <SelectExercises />}, 
           { path: ":id/workout/:workoutId", element: <WorkoutSession /> },
           { path: ":id/workout/:workoutId/exercise/:exerciseId", element: <ExerciseDetail /> }, 
-                    { path: "finished", element: <WorkoutFinished /> }, 
+          { path: "finished", element: <WorkoutFinished /> }, 
         ],
       },
 
       { path: "progress", element: <ProgressPage /> },
-      { path: "profile", element: <ProfilePage /> },
+
+      { 
+        path: "profile", 
+        children: [
+          { index: true, element: <ProfilePage /> }, 
+          { path: "measurements", element: <MeasurementsPage /> }, 
+          
+          { path: "measurements/new", element: <MeasureEditorPage /> }, 
+          { path: "measurements/:date", element: <MeasureEditorPage /> }, 
+
+          { path: "edit", element: <ProfileEditPage /> }, 
+          { path: "settings", element: <SettingsPage /> }, 
+          { path: "notifications", element: <SettingsPage /> }, 
+          { path: "security", element: <SettingsPage /> }, 
+        ]
+      },
     ],
   },
 

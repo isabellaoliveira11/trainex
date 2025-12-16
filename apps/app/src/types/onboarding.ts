@@ -1,5 +1,3 @@
-
-
 export type Gender =
   | "Masculino"
   | "Feminino"
@@ -42,16 +40,14 @@ export type Location =
   | ""
   | string;
 
-
 export interface OnboardingData {
   gender: Gender;
   level: Level;
   frequency: Frequency;
   goal: Goal;
   location: Location;
-
-  age: number | "";
-  weight: number | "";
-  height: number | "";
+  
+  birth_date: string; 
+  weight: number | string | ""; 
+  height: number | string | "";
 }
-    

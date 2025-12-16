@@ -30,7 +30,7 @@ export function OnboardingPage() {
     frequency: "",
     goal: "",
     location: "",
-    age: "",
+    birth_date: "",
     height: "",
     weight: "",
   })
@@ -52,7 +52,7 @@ export function OnboardingPage() {
         frequency: data.frequency || null,
         goal: data.goal || null,
         location: data.location || null,
-        age: data.age ? Number(data.age) : null,
+        birth_date: data.birth_date || null,
         height: data.height ? Number(data.height) : null,
         onboarding_completed: true,
         updated_at: new Date().toISOString(),
@@ -63,7 +63,6 @@ export function OnboardingPage() {
       console.error("Erro ao atualizar perfil:", profileError)
       return
     }
-
 
     if (data.weight) {
       const { error: measurementError } = await supabase
@@ -79,19 +78,18 @@ export function OnboardingPage() {
       }
     }
 
-
     navigate("/")
   }
 
   return (
-    <div className="min-h-screen p-6 flex items-center justify-center bg-[var(--color-bg)]">
+    <div className="min-h-screen p-6 flex items-center justify-center bg-slate-50">
       <div className="w-full max-w-md space-y-6">
 
         <ProgressBar value={(step / 6) * 100} />
 
         {step === 1 && (
           <StepGender
-            value={data.gender}
+            value={data.gender as Gender}
             onSelect={(gender: Gender) => {
               setData({ ...data, gender })
               setStep(2)
@@ -101,7 +99,7 @@ export function OnboardingPage() {
 
         {step === 2 && (
           <StepLevel
-            value={data.level}
+            value={data.level as Level}
             onSelect={(level: Level) => {
               setData({ ...data, level })
               setStep(3)
@@ -111,7 +109,7 @@ export function OnboardingPage() {
 
         {step === 3 && (
           <StepFrequency
-            value={data.frequency}
+            value={data.frequency as Frequency}
             onSelect={(frequency: Frequency) => {
               setData({ ...data, frequency })
               setStep(4)
@@ -121,7 +119,7 @@ export function OnboardingPage() {
 
         {step === 4 && (
           <StepGoal
-            value={data.goal}
+            value={data.goal as Goal}
             onSelect={(goal: Goal) => {
               setData({ ...data, goal })
               setStep(5)
@@ -131,7 +129,7 @@ export function OnboardingPage() {
 
         {step === 5 && (
           <StepLocation
-            value={data.location}
+            value={data.location as Location}
             onSelect={(location: Location) => {
               setData({ ...data, location })
               setStep(6)
@@ -143,11 +141,11 @@ export function OnboardingPage() {
           <StepPhysical
             values={data}
             onChange={(
-              age: number | "",
-              weight: number | "",
-              height: number | ""
+              birth_date: string,
+              weight: number | string,
+              height: number | string
             ) => {
-              setData({ ...data, age, weight, height })
+              setData({ ...data, birth_date, weight, height })
             }}
             onFinish={finishOnboarding}
           />
