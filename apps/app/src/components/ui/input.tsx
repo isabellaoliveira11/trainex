@@ -11,15 +11,23 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         type={type}
         className={cn(
-          "flex h-10 w-full rounded-md border px-3 py-2 text-sm transition-all duration-200",
-          //  Light theme
-          "border-input bg-background text-foreground placeholder:text-muted-foreground",
-          //  Dark theme (Apple Fitness inspired)
-          "dark:bg-dark-surface dark:border-dark-border dark:text-dark-text dark:placeholder:text-dark-textMuted",
-          //  Focus ring
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:focus-visible:ring-dark-primary dark:focus-visible:ring-offset-dark-background",
-          //  Disabled
-          "disabled:cursor-not-allowed disabled:opacity-60 dark:disabled:opacity-50",
+          `
+          flex h-10 w-full rounded-md px-3 text-sm
+          bg-[var(--color-bg)]
+          text-[var(--color-text)]
+          border border-[var(--color-input)]
+          placeholder:text-[var(--color-muted)]
+          transition-all duration-200
+          
+          focus-visible:outline-none
+          focus-visible:ring-2
+          focus-visible:ring-[var(--color-ring)]
+          focus-visible:ring-offset-2
+          focus-visible:ring-offset-[var(--color-bg)]
+          
+          disabled:cursor-not-allowed
+          disabled:opacity-60
+          `,
           className
         )}
         {...props}

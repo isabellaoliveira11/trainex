@@ -1,17 +1,16 @@
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 import { cva, type VariantProps } from "class-variance-authority"
-
 import { cn } from "../../lib/utils"
 
 const labelVariants = cva(
-  "font-medium leading-none transition-colors peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+  "leading-none transition-colors peer-disabled:opacity-70 peer-disabled:cursor-not-allowed",
   {
     variants: {
       variant: {
-        default: "text-foreground dark:text-dark-text text-sm",
-        muted: "text-muted-foreground dark:text-dark-textMuted text-sm",
-        accent: "text-primary dark:text-dark-primary font-semibold text-sm",
+        default: "text-[var(--color-text)]",
+        muted: "text-[var(--color-muted)]",
+        accent: "text-[var(--color-primary)] font-semibold",
       },
       size: {
         sm: "text-xs",
@@ -38,6 +37,6 @@ const Label = React.forwardRef<
   />
 ))
 
-Label.displayName = LabelPrimitive.Root.displayName
+Label.displayName = "Label"
 
 export { Label, labelVariants }

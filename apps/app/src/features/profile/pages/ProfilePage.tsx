@@ -1,17 +1,33 @@
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
 import { 
-  User, Settings, ChevronRight, LogOut, 
-  Activity, Ruler, Calendar, MapPin, Dumbbell, Target 
+  User, 
+  Bell, 
+  LogOut, 
+  ChevronRight, 
+  HelpCircle,
+  Shield,
+  Smartphone,
+  Loader2,
+  Scale 
 } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { supabase } from "../../../lib/supabaseClient"
+
+// Serviços
 import { profileService } from "../services/profileService"
+import { bodyService } from "../services/bodyService"
 import { UserProfile } from "../types"
 
 export function ProfilePage() {
   const navigate = useNavigate()
+
+  // Estados
   const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [userEmail, setUserEmail] = useState<string>("") // <--- NOVO ESTADO PARA O EMAIL
+  const [currentWeight, setCurrentWeight] = useState<number | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  const stats = { workouts: 142, weeks: 4 }
 
   useEffect(() => {
     loadData()
@@ -19,12 +35,28 @@ export function ProfilePage() {
 
   const loadData = async () => {
     try {
-      const data = await profileService.getProfile()
-      if (data) setProfile(data)
+      setIsLoading(true)
+
+      // 1. Pega o usuário da Sessão (Auth) para ter o Email
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user && user.email) {
+        setUserEmail(user.email)
+      }
+
+      // 2. Busca o perfil (Nome, Avatar do banco de dados)
+      const profileData = await profileService.getProfile()
+      setProfile(profileData)
+
+      // 3. Busca o peso
+      const history = await bodyService.getHistory()
+      if (history.length > 0) {
+        setCurrentWeight(history[0].weight_kg)
+      }
+
     } catch (error) {
-      console.error(error)
+      console.error("Erro ao carregar dados:", error)
     } finally {
-      setLoading(false)
+      setIsLoading(false)
     }
   }
 
@@ -33,186 +65,126 @@ export function ProfilePage() {
     navigate("/login")
   }
 
-  // Calcula idade baseado na data de nascimento
-  const calculateAge = (birthDateString?: string) => {
-    if (!birthDateString) return "--"
-    const birth = new Date(birthDateString)
-    const today = new Date()
-    let age = today.getFullYear() - birth.getFullYear()
-    const m = today.getMonth() - birth.getMonth()
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-      age--
-    }
-    return age
+  // --- MENU DE OPÇÕES ---
+  const menuItems = [
+    { icon: User, label: "Dados Pessoais", desc: "Informações do usuário", path: "/profile/data" },
+    { icon: Scale, label: "Histórico de Medidas", desc: "Peso e circunferências", path: "/profile/measurements" },
+    { icon: Bell, label: "Notificações", desc: "Lembretes de treino", path: "/profile/notifications" },
+    { icon: Smartphone, label: "Preferências do App", desc: "Tema, sons", path: "/profile/settings" },
+    { icon: Shield, label: "Privacidade", desc: "Senha e segurança", path: "/profile/security" },
+  ]
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Loader2 className="animate-spin text-emerald-600" size={32} />
+      </div>
+    )
   }
 
-  if (loading) return <div className="flex justify-center p-10 text-slate-400">Carregando...</div>
-
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col pb-24 animate-fade-in transition-colors">
+    <div className="min-h-screen flex flex-col bg-slate-50 pb-24 animate-fade-in">
       
-      {/* 1. CABEÇALHO */}
-      <header className="pt-8 pb-6 px-6 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex flex-col items-center text-center">
-        
-        {/* Avatar */}
-        <div className="w-28 h-28 rounded-full p-1 bg-gradient-to-tr from-emerald-400 to-teal-500 mb-4 shadow-sm">
-            <div className="w-full h-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border-2 border-white dark:border-slate-900 relative">
-                {profile?.avatar_url ? (
-                    <img src={profile.avatar_url} className="w-full h-full object-cover" alt="Avatar" />
-                ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
-                        <User size={48} />
-                    </div>
-                )}
+      {/* === HEADER === */}
+      <header className="bg-white px-6 pt-10 pb-8 border-b border-slate-100 sticky top-0 z-10">
+        <div className="flex flex-col items-center text-center">
+          
+          <div className="w-20 h-20 rounded-full bg-slate-100 mb-4 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm">
+            {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+            ) : (
+                <User size={32} className="text-slate-300" />
+            )}
+          </div>
+
+          <h1 className="text-xl font-bold text-slate-900">
+            {profile?.full_name 
+              || userEmail.split("@")[0] 
+              || "Usuário"}
+          </h1>
+
+          <p className="text-sm text-slate-500 font-medium">
+            {userEmail || "Carregando..."}
+          </p>
+
+        </div>
+
+        {/* Status */}
+        <div className="grid grid-cols-3 gap-4 mt-8">
+            <div className="text-center">
+                <span className="block text-lg font-bold text-slate-900">{stats.workouts}</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Treinos</span>
             </div>
-        </div>
-
-        {/* Nome */}
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-            {profile?.full_name || "Atleta Trainex"}
-        </h1>
-
-        {/* Badges do Onboarding (Nível e Objetivo) */}
-        <div className="flex flex-wrap justify-center gap-2 mb-4">
-            {profile?.level && (
-                <span className="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold uppercase tracking-wide border border-emerald-200 dark:border-emerald-800">
-                    {profile.level}
+            
+            <div className="text-center border-l border-r border-slate-100">
+                <span className="block text-lg font-bold text-slate-900">{stats.weeks}</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Semanas</span>
+            </div>
+            
+            <div 
+                onClick={() => navigate("/profile/measurements")}
+                className="text-center cursor-pointer hover:bg-slate-50 rounded-lg transition-colors py-1 -my-1"
+            >
+                <span className="block text-lg font-bold text-emerald-600">
+                    {currentWeight ? `${currentWeight}kg` : "--"}
                 </span>
-            )}
-            {profile?.goal && (
-                <span className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wide border border-blue-100 dark:border-blue-800">
-                    {profile.goal}
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center justify-center gap-1">
+                    Atual <ChevronRight size={10} />
                 </span>
-            )}
-        </div>
-
-        {/* Informações Extras (Local e Frequência) */}
-        <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-            {profile?.location && (
-                <div className="flex items-center gap-1">
-                    <MapPin size={12} /> {profile.location}
-                </div>
-            )}
-            {profile?.frequency && (
-                <div className="flex items-center gap-1">
-                    <Dumbbell size={12} /> {profile.frequency}
-                </div>
-            )}
+            </div>
         </div>
       </header>
 
-      <main className="flex-1 p-6 space-y-6">
-
-        {/* 2. STATS BAR */}
-        <div className="grid grid-cols-3 gap-3">
-            <StatsCard 
-                icon={<Ruler size={18} />} 
-                label="Altura" 
-                value={profile?.height ? `${profile.height} cm` : "--"} 
-            />
-            <StatsCard 
-                icon={<Calendar size={18} />} 
-                label="Idade" 
-                value={`${calculateAge(profile?.birth_date)} anos`} 
-            />
-            {/* Gênero (Novo) */}
-            <StatsCard 
-                icon={<User size={18} />} 
-                label="Gênero" 
-                value={profile?.gender === 'male' ? 'Masc.' : profile?.gender === 'female' ? 'Fem.' : '--'} 
-            />
-        </div>
-
-        {/* 3. MENU DE OPÇÕES */}
-        <div className="space-y-2">
-            <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider ml-2">Conta</h3>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-50 dark:divide-slate-800 shadow-sm">
-                
-                <MenuItem 
-                    icon={<User size={20} className="text-emerald-500" />}
-                    title="Editar Perfil"
-                    subtitle="Dados pessoais e foto"
-                    onClick={() => navigate("/profile/edit")}
-                />
-
-                <MenuItem 
-                    icon={<Activity size={20} className="text-blue-500" />}
-                    title="Minhas Medidas"
-                    subtitle="Acompanhar evolução"
-                    onClick={() => navigate("/profile/measurements")}
-                />
-
-                {/* Exemplo: Botão para editar metas (futuro) */}
-                <MenuItem 
-                    icon={<Target size={20} className="text-purple-500" />}
-                    title="Minhas Metas"
-                    subtitle="Objetivo, Nível e Frequência"
-                    onClick={() => alert("Em breve: Editar Metas")}
-                />
-
+      <main className="p-6 space-y-6">
+        
+        {/* === MENU === */}
+        <div className="space-y-1">
+            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1 mb-2">Conta</h2>
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden divide-y divide-slate-50">
+                {menuItems.map((item, index) => (
+                    <button 
+                        key={index}
+                        onClick={() => navigate(item.path)}
+                        className="w-full p-4 flex items-center justify-between hover:bg-slate-50 transition active:bg-slate-100"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-slate-50 text-slate-500 flex items-center justify-center">
+                                <item.icon size={16} />
+                            </div>
+                            <div className="text-left">
+                                <p className="text-sm font-semibold text-slate-800">{item.label}</p>
+                                <p className="text-[10px] text-slate-400">{item.desc}</p>
+                            </div>
+                        </div>
+                        <ChevronRight size={16} className="text-slate-300" />
+                    </button>
+                ))}
             </div>
         </div>
 
-        <div className="space-y-2">
-            <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider ml-2">App</h3>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-50 dark:divide-slate-800 shadow-sm">
-                
-                <MenuItem 
-                    icon={<Settings size={20} className="text-slate-400" />}
-                    title="Configurações"
-                    onClick={() => {}}
-                />
-                
-                <button 
-                    onClick={handleLogout}
-                    className="w-full flex items-center justify-between p-4 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors group"
-                >
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center text-red-500">
-                            <LogOut size={20} />
-                        </div>
-                        <div className="text-left">
-                            <p className="font-semibold text-red-600 dark:text-red-400">Sair da Conta</p>
-                        </div>
-                    </div>
-                </button>
+        {/* === SUPORTE E SAÍDA === */}
+        <div className="space-y-3 pt-2">
+            <button className="w-full p-4 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between hover:bg-slate-50">
+                <div className="flex items-center gap-3">
+                    <HelpCircle size={18} className="text-slate-400" />
+                    <span className="text-sm font-medium text-slate-600">Ajuda e Suporte</span>
+                </div>
+            </button>
 
-            </div>
+            <button 
+                onClick={handleLogout}
+                className="w-full p-4 rounded-2xl border border-transparent flex items-center justify-center gap-2 text-red-500 hover:bg-red-50 transition font-medium text-sm"
+            >
+                <LogOut size={18} />
+                Sair da conta
+            </button>
+        </div>
+
+        <div className="text-center pt-4 pb-2">
+            <p className="text-[10px] text-slate-400 font-medium">Versão 1.1.0 (Beta)</p>
         </div>
 
       </main>
     </div>
   )
-}
-
-// --- Componentes Auxiliares ---
-
-function StatsCard({ icon, label, value }: { icon: any, label: string, value: string }) {
-    return (
-        <div className="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center gap-1 text-center">
-            <div className="text-slate-400 dark:text-slate-500 mb-1">{icon}</div>
-            <span className="text-sm font-bold text-slate-800 dark:text-white leading-tight truncate w-full">{value}</span>
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">{label}</span>
-        </div>
-    )
-}
-
-function MenuItem({ icon, title, subtitle, onClick }: { icon: any, title: string, subtitle?: string, onClick: () => void }) {
-    return (
-        <button 
-            onClick={onClick} 
-            className="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
-        >
-            <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
-                    {icon}
-                </div>
-                <div className="text-left">
-                    <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{title}</p>
-                    {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
-                </div>
-            </div>
-            <ChevronRight size={18} className="text-slate-300 dark:text-slate-600 group-hover:text-emerald-500 transition-colors" />
-        </button>
-    )
 }
