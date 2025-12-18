@@ -1,59 +1,59 @@
-import { useState } from "react"
+import { NavLink } from "react-router-dom"
 import { Home, Dumbbell, BarChart3, User } from "lucide-react"
 import { cn } from "../../lib/utils"
-import { JSX } from "react/jsx-runtime"
 
-type NavItem = "home" | "treinos" | "progresso" | "perfil"
+const items = [
+  { to: "/", label: "Início", icon: Home },
+  { to: "/workout", label: "Treinos", icon: Dumbbell },
+  { to: "/progress", label: "Progresso", icon: BarChart3 },
+  { to: "/profile", label: "Perfil", icon: User },
+]
 
 export function BottomNavigation() {
-  const [active, setActive] = useState<NavItem>("home")
-
-  const items: { id: NavItem; label: string; icon: JSX.Element }[] = [
-    { id: "home", label: "Início", icon: <Home size={22} /> },
-    { id: "treinos", label: "Treinos", icon: <Dumbbell size={22} /> },
-    { id: "progresso", label: "Progresso", icon: <BarChart3 size={22} /> },
-    { id: "perfil", label: "Perfil", icon: <User size={22} /> },
-  ]
-
   return (
     <nav
       className="
         fixed bottom-6 left-1/2 -translate-x-1/2
         w-[90%] max-w-md
-        bg-red-500/80 text-white
-        border border-red-600
-        shadow-[0_4px_20px_rgba(255,0,0,0.3)]
+        bg-[var(--color-card)]/90 backdrop-blur-xl
+        border border-[var(--color-border)]
+        shadow-xl
         rounded-2xl
-        z-[999]
-        transition-all
+        z-50
       "
     >
       <div className="flex justify-around items-center py-3 px-4">
-        {items.map((item) => {
-          const isActive = active === item.id
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActive(item.id)}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 transition-all duration-200 text-xs font-medium",
+        {items.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              cn(
+                "flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-all duration-200",
                 isActive
-                  ? "text-yellow-200 scale-110"
-                  : "text-white/80 hover:text-yellow-300"
-              )}
-            >
-              <span
-                className={cn(
-                  "transition-colors",
-                  isActive ? "text-yellow-200" : "text-white/70"
+                  ? "text-[var(--color-primary)] scale-105"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-text)]"
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon
+                  size={22}
+                  strokeWidth={isActive ? 2.5 : 2}
+                  className="transition-all"
+                />
+                <span className={cn(isActive && "font-semibold")}>
+                  {label}
+                </span>
+
+                {isActive && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] mt-0.5" />
                 )}
-              >
-                {item.icon}
-              </span>
-              {item.label}
-            </button>
-          )
-        })}
+              </>
+            )}
+          </NavLink>
+        ))}
       </div>
     </nav>
   )

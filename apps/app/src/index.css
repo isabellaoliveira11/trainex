@@ -2,31 +2,43 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
 
 :root {
-  --color-primary: #4E9E51;
-  --color-primary-light: #6BBF43;
-  --color-primary-foreground: #FFFFFF;
+  /* Brand */
+  --color-primary: #7ED321; /* verde controlado (light mode) */
+  --color-primary-light: #A3E635;
+  --color-primary-foreground: #0B0B0F;
 
-  --color-bg: #FFFFFF;
+  /* Backgrounds */
+  --color-bg: #F7F7FA;       /* branco quente */
   --color-card: #FFFFFF;
-  --color-text: #1C1C1C;
-  --color-muted: #6B7280;
+  --color-surface: #EFEFF4;
 
-  --color-border: #E5E7EB;
-  --color-input: #E5E7EB;
-  --color-ring: #A9BCA4;
+  /* Text */
+  --color-text: #111111;
+  --color-muted: #6E6E73;
+
+  /* Borders & Inputs */
+  --color-border: #E5E5EA;
+  --color-input: #E5E5EA;
+  --color-ring: #7ED321;
 }
 
 .dark {
-  --color-primary: #00F6A2;
-  --color-primary-light: #4AFFC8;
-  --color-primary-foreground: #0A0F0F;
+  /* Brand */
+  --color-primary: #A7FF1A;       /* neon Trainex */
+  --color-primary-light: #C6FF4D;
+  --color-primary-foreground: #0B0B0F;
 
-  --color-bg: #0A0F0F;
-  --color-card: #111418;
-  --color-text: #E5E7EB;
-  --color-muted: #A9B4BD;
+  /* Backgrounds */
+  --color-bg: #0B0B0F;
+  --color-card: #1C1C22;
+  --color-surface: #2A2A33;
 
-  --color-border: #1F2429;
-  --color-input: #2A3036;
-  --color-ring: #00F6A2;
+  /* Text */
+  --color-text: #FFFFFF;
+  --color-muted: #8E8E93;
+
+  /* Borders & Inputs */
+  --color-border: #2A2A33;
+  --color-input: #2A2A33;
+  --color-ring: #A7FF1A;
 }

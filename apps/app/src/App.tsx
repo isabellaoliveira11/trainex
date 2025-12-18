@@ -18,6 +18,7 @@ import { ProgressPage } from "./features/progress/pages/ProgressPage"
 import { ProfilePage } from "./features/profile/pages/ProfilePage"
 import { MeasurementsPage } from "./features/profile/pages/MeasurementsPage"
 import { ProfileEditPage } from "./features/profile/pages/ProfileEditPage"
+import { ProfileDataPage } from "./features/profile/pages/ProfileDataPage"
 import { SettingsPage } from "./features/profile/pages/SettingsPage"
 import { MeasureEditorPage } from "./features/profile/pages/MeasureEditorPage"
 
@@ -53,6 +54,8 @@ const router = createBrowserRouter([
           { path: "measurements/:date", element: <MeasureEditorPage /> }, 
 
           { path: "edit", element: <ProfileEditPage /> }, 
+          { path: "data", element: <ProfileDataPage /> },
+
           { path: "settings", element: <SettingsPage /> }, 
           { path: "notifications", element: <SettingsPage /> }, 
           { path: "security", element: <SettingsPage /> }, 
