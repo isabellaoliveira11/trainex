@@ -14,6 +14,7 @@ export function PlanDetail() {
   const [isLoading, setIsLoading] = useState(true)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [newWorkoutName, setNewWorkoutName] = useState("")
+  const [isDeletingPlan, setIsDeletingPlan] = useState(false)
 
   useEffect(() => {
     if (id) loadPlanDetails(id);
@@ -32,13 +33,25 @@ export function PlanDetail() {
     }
   }
 
+  const handleDeletePlan = async () => {
+    if (!plan || !confirm(`Tem certeza que deseja excluir a ficha "${plan.name}" inteira?`)) return;
+
+    setIsDeletingPlan(true);
+    try {
+        await workoutService.deletePlan(plan.id);
+        navigate("/workout"); 
+    } catch (error) {
+        console.error("Erro ao excluir plano:", error);
+        alert("Erro ao excluir o plano.");
+        setIsDeletingPlan(false);
+    }
+  }
+
   const handleAddWorkout = async () => {
     if (!plan || !newWorkoutName.trim()) return
 
     try {
       const newWorkout = await workoutService.createWorkout(plan.id, newWorkoutName.trim());
-      
-      // Atualiza estado local
       const updatedWorkouts = [...plan.workouts, { ...newWorkout, workout_exercises: [] }];
       setPlan({ ...plan, workouts: updatedWorkouts });
 
@@ -51,10 +64,9 @@ export function PlanDetail() {
   }
 
   const handleDeleteWorkout = async (workoutId: string) => {
-    if (!plan || !confirm("Tem certeza que deseja remover este treino?")) return
+    if (!plan || !confirm("Tem certeza que deseja remover este treino específico?")) return
 
     try {
-      // Optimistic UI
       const updatedWorkouts = plan.workouts.filter((w) => w.id !== workoutId);
       setPlan({ ...plan, workouts: updatedWorkouts });
 
@@ -62,7 +74,7 @@ export function PlanDetail() {
     } catch (error) {
       console.error("Erro ao deletar:", error);
       alert("Erro ao remover treino.");
-      if (id) loadPlanDetails(id); // Reverte erro
+      if (id) loadPlanDetails(id); 
     }
   }
 
@@ -86,8 +98,17 @@ export function PlanDetail() {
         >
           <ChevronLeft size={24} />
         </button>
+        
         <h1 className="text-xl font-semibold text-slate-900 truncate max-w-[200px]">{plan.name}</h1>
-        <div className="w-6" />
+        
+        <button 
+            onClick={handleDeletePlan}
+            disabled={isDeletingPlan}
+            className="text-red-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-full transition"
+            title="Excluir Ficha Inteira"
+        >
+            {isDeletingPlan ? <Loader2 size={20} className="animate-spin"/> : <Trash2 size={20} />}
+        </button>
       </header>
 
       {/* Conteúdo */}
@@ -172,6 +193,7 @@ export function PlanDetail() {
         </Button>
       </main>
 
+      {/* Modal permanece igual */}
       {isModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50">
           <div className="bg-white rounded-2xl shadow-lg w-[90%] max-w-md p-6 relative animate-in fade-in zoom-in duration-200">
