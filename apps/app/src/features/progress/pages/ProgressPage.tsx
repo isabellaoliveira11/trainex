@@ -1,206 +1,237 @@
-import { useState } from "react"
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Calendar, 
-  Dumbbell, 
-  Trophy, 
-  Zap, 
-  Activity, 
-  ChevronRight,
-  ArrowUpRight
+import {
+  Calendar,
+  Dumbbell,
+  Flame,
+  Trophy,
+  ArrowUpRight,
+  TrendingUp
 } from "lucide-react"
+import type { ReactNode } from "react"
 
-export function ProgressPage() {
-  // === DADOS MOCKADOS (INTELIGENTES) ===
-  
-  // Resumo do Mês
-  const summary = {
-    workouts: 14,
-    workoutsDiff: "+2", // Comparado ao mês passado
-    volume: "52.4 ton",
-    volumeDiff: "+12%", // Tendência de alta
-    time: "12h 30m",
-    intensity: "Alta"
+export default function ProgressPage() {
+  /* ================= MOCK DATA ================= */
+
+  const currentMonth = "Janeiro 2026"
+
+  const streak = {
+    currentWeeks: 7
   }
 
-  // Gráfico de Volume Semanal (Simulado com CSS)
-  // Value é de 0 a 100 para altura da barra
-  const weeklyVolume = [
-    { day: "S", value: 40, label: "2.1t" },
-    { day: "T", value: 70, label: "4.5t" },
-    { day: "Q", value: 30, label: "1.8t" },
-    { day: "Q", value: 85, label: "5.2t" }, // Dia de pico
-    { day: "S", value: 60, label: "3.5t" },
-    { day: "S", value: 90, label: "6.0t" },
-    { day: "D", value: 0, label: "Off" },
+  const monthlySummary = {
+    workouts: 15,
+    time: "14h 20min",
+    volume: "54.2 ton"
+  }
+
+  // Calendário mensal
+  const calendarDays = Array.from({ length: 31 }, (_, i) => ({
+    day: i + 1,
+    trained: [1,2,3,5,6,8,9,10,12,14,15,17,18,20,22,23,25].includes(i + 1)
+  }))
+
+  const weekDays = ["S", "T", "Q", "Q", "S", "S", "D"]
+
+  // Gráfico mensal
+  const workoutsByMonth = [
+    { month: "Jan", value: 15 },
+    { month: "Fev", value: 12 },
+    { month: "Mar", value: 18 },
+    { month: "Abr", value: 9 },
+    { month: "Mai", value: 20 },
+    { month: "Jun", value: 14 }
   ]
 
-  // Distribuição Muscular (Foco da Semana)
-  const muscleSplit = [
-    { name: "Pernas", percentage: 45, color: "bg-lime-500" },
-    { name: "Peito", percentage: 30, color: "bg-blue-500" },
-    { name: "Costas", percentage: 25, color: "bg-orange-500" },
+  // PRs da semana
+  const weeklyPRs = [
+    {
+      exercise: "Supino Reto",
+      current: "80 kg",
+      previous: "76 kg",
+      date: "Há 2 dias"
+    },
+    {
+      exercise: "Agachamento Livre",
+      current: "110 kg",
+      previous: "105 kg",
+      date: "Hoje"
+    }
   ]
 
-  // Recordes Recentes (PRs)
-  const records = [
-    { exercise: "Supino Reto", value: "80kg", prev: "76kg", date: "Há 2 dias" },
-    { exercise: "Agachamento", value: "110kg", prev: "105kg", date: "Hoje" },
-  ]
+  const highestValue = Math.max(...workoutsByMonth.map(i => i.value))
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 pb-24">
-      
-      {/* Header Premium */}
-      <header className="px-6 pt-8 pb-6 bg-white sticky top-0 z-10 border-b border-slate-100">
-        <div className="flex justify-between items-start">
-          <div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Análise</h1>
-            <p className="text-sm text-slate-500 font-medium flex items-center gap-1">
-              Dezembro 2025 <ChevronRight size={14} />
-            </p>
-          </div>
-          {/* Badge "Pro" Fake */}
-          <div className="bg-slate-900 text-white text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wider flex items-center gap-1 shadow-lg shadow-slate-900/20">
-            <Zap size={10} className="fill-yellow-400 text-yellow-400" /> PRO
-          </div>
+    <div className="min-h-screen bg-slate-50 p-6 pb-28 font-sans animate-fade-in">
+
+      {/* HEADER */}
+      <header className="mb-6 pt-4 flex justify-between items-end">
+        <div>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+            Progresso
+          </h1>
+          <p className="text-sm text-slate-500 font-medium">
+            Seu histórico de conquistas
+          </p>
+        </div>
+        <div className="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-1 rounded mb-1">
+          BETA
         </div>
       </header>
 
-      <main className="flex-grow p-6 space-y-6">
-        
-        {/* === HERO CARD: ESFORÇO RELATIVO === */}
-        {/* Pique Strava: Mostra se você está treinando mais ou menos que o habitual */}
-        <div className="bg-white rounded-3xl p-6 shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
-            {/* Background Decorativo */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-lime-100 rounded-full blur-3xl opacity-50 -mr-10 -mt-10"></div>
-            
-            <div className="flex items-center gap-2 mb-2 relative z-10">
-                <Activity size={18} className="text-lime-600" />
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Esforço Relativo</span>
-            </div>
-            
-            <div className="flex items-end gap-3 relative z-10">
-                <h2 className="text-4xl font-black text-slate-900">Alta</h2>
-                <div className="flex items-center text-lime-600 font-bold text-sm mb-1.5 bg-lime-50 px-2 py-0.5 rounded-full">
-                    <TrendingUp size={14} className="mr-1" /> +12%
-                </div>
-            </div>
-            <p className="text-sm text-slate-500 mt-2 relative z-10 leading-relaxed">
-                Você manteve uma intensidade <strong className="text-slate-800">maior</strong> do que a sua média nas últimas 3 semanas. Ótimo trabalho!
-            </p>
+      {/* STREAK – SEMANAS */}
+      <section className="bg-white border border-slate-100 rounded-3xl p-5 mb-6 flex items-center gap-4 shadow-sm shadow-slate-200/50 relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-32 h-32 bg-orange-100 rounded-full blur-3xl opacity-20 -mr-10 -mt-10 pointer-events-none" />
+
+        <div className="p-3.5 rounded-2xl bg-orange-50 text-orange-500 ring-4 ring-orange-50/50">
+          <Flame size={24} className="fill-orange-500 animate-pulse" />
         </div>
 
-        {/* === GRID DE KPI (Indicadores Chave) === */}
-        <div className="grid grid-cols-2 gap-4">
-            {/* Treinos */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                <div className="flex justify-between items-start mb-2">
-                    <div className="p-2 bg-slate-50 rounded-lg text-slate-600"><Dumbbell size={18} /></div>
-                    <span className="text-xs font-bold text-lime-600 bg-lime-50 px-1.5 py-0.5 rounded flex items-center">
-                        <ArrowUpRight size={12} /> {summary.workoutsDiff}
-                    </span>
-                </div>
-                <span className="text-2xl font-bold text-slate-900 block">{summary.workouts}</span>
-                <span className="text-xs text-slate-400 font-medium">Treinos Realizados</span>
-            </div>
-
-            {/* Volume Total */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                 <div className="flex justify-between items-start mb-2">
-                    <div className="p-2 bg-slate-50 rounded-lg text-slate-600"><TrendingUp size={18} /></div>
-                    <span className="text-xs font-bold text-lime-600 bg-lime-50 px-1.5 py-0.5 rounded flex items-center">
-                        <ArrowUpRight size={12} /> {summary.volumeDiff}
-                    </span>
-                </div>
-                <span className="text-2xl font-bold text-slate-900 block">{summary.volume}</span>
-                <span className="text-xs text-slate-400 font-medium">Carga Total</span>
-            </div>
-        </div>
-
-        {/* === GRÁFICO DE VOLUME SEMANAL === */}
-        <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-md">
-            <div className="flex justify-between items-center mb-6">
-                 <h3 className="font-bold text-slate-800">Volume Semanal</h3>
-                 <span className="text-xs text-slate-400 font-medium">Últimos 7 dias</span>
-            </div>
-
-            {/* Barras do Gráfico */}
-            <div className="flex items-end justify-between gap-3 h-32">
-                {weeklyVolume.map((day, i) => (
-                    <div key={i} className="flex flex-col items-center gap-2 w-full group cursor-pointer">
-                        <div className="relative w-full h-full flex items-end">
-                            {/* Barra com Gradiente */}
-                            <div 
-                                className={`w-full rounded-t-md transition-all duration-500 ease-out group-hover:opacity-80 ${day.value === 0 ? 'bg-slate-100 h-1' : 'bg-gradient-to-t from-slate-800 to-slate-600'}`}
-                                style={{ height: day.value === 0 ? '4px' : `${day.value}%` }}
-                            ></div>
-                            
-                            {/* Tooltip flutuante */}
-                            {day.value > 0 && (
-                                <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
-                                    {day.label}
-                                </div>
-                            )}
-                        </div>
-                        <span className={`text-[10px] font-bold ${day.value > 80 ? 'text-slate-900' : 'text-slate-400'}`}>
-                            {day.day}
-                        </span>
-                    </div>
-                ))}
-            </div>
-        </div>
-
-        {/* === DISTRIBUIÇÃO MUSCULAR === */}
-        <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-md">
-             <h3 className="font-bold text-slate-800 mb-4">Foco da Semana</h3>
-             <div className="space-y-4">
-                {muscleSplit.map((muscle) => (
-                    <div key={muscle.name}>
-                        <div className="flex justify-between text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wide">
-                            <span>{muscle.name}</span>
-                            <span>{muscle.percentage}%</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div 
-                                className={`h-full rounded-full ${muscle.color}`} 
-                                style={{ width: `${muscle.percentage}%` }}
-                            ></div>
-                        </div>
-                    </div>
-                ))}
-             </div>
-        </div>
-
-        {/* === RECORDES PESSOAIS (PRs) === */}
         <div>
-            <div className="flex items-center gap-2 mb-3 px-1">
-                <Trophy size={16} className="text-yellow-500 fill-yellow-500" />
-                <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Novos Recordes</h3>
+          <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-0.5">
+            Sequência atual
+          </p>
+          <p className="text-2xl font-black text-slate-800">
+            {streak.currentWeeks} semanas
+          </p>
+        </div>
+      </section>
+
+      {/* CALENDÁRIO */}
+      <section className="bg-white border border-slate-100 rounded-3xl p-5 mb-6 shadow-sm">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2 text-slate-800 font-bold">
+            <div className="p-2 bg-slate-50 rounded-lg text-slate-500">
+              <Calendar size={18} />
             </div>
-            
-            <div className="space-y-3">
-                {records.map((pr, idx) => (
-                    <div key={idx} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p className="font-bold text-slate-900">{pr.exercise}</p>
-                            <p className="text-xs text-slate-400 mt-0.5">Anterior: {pr.prev} • {pr.date}</p>
-                        </div>
-                        <div className="text-right">
-                             <span className="block text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-lime-500 to-lime-700">
-                                 {pr.value}
-                             </span>
-                             <span className="text-[10px] font-bold text-lime-600 bg-lime-50 px-1.5 py-0.5 rounded uppercase">
-                                 Novo PR
-                             </span>
-                        </div>
-                    </div>
-                ))}
-            </div>
+            {currentMonth}
+          </div>
+          <button className="text-xs font-bold text-lime-600 bg-lime-50 px-3 py-1.5 rounded-lg hover:bg-lime-100 transition-colors">
+            Ver todos
+          </button>
         </div>
 
-      </main>
+        {/* Dias da semana */}
+        <div className="grid grid-cols-7 mb-2 text-center text-[10px] text-slate-400 font-bold uppercase tracking-wide">
+          {weekDays.map(day => (
+            <span key={day}>{day}</span>
+          ))}
+        </div>
+
+        {/* Dias */}
+        <div className="grid grid-cols-7 gap-2 text-center text-xs">
+          {calendarDays.map(day => (
+            <div
+              key={day.day}
+              className={`aspect-square rounded-xl flex items-center justify-center font-bold transition-all
+                ${
+                  day.trained
+                    ? "bg-lime-500 text-white shadow-md shadow-lime-500/20"
+                    : "bg-slate-50 text-slate-300"
+                }`}
+            >
+              {day.trained ? <Dumbbell size={14} /> : day.day}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* RESUMO */}
+      <section className="grid grid-cols-3 gap-3 mb-6">
+        <SummaryCard label="Treinos" value={monthlySummary.workouts} icon={<Dumbbell size={14} />} />
+        <SummaryCard label="Tempo" value={monthlySummary.time} icon={<Calendar size={14} />} />
+        <SummaryCard label="Volume" value={monthlySummary.volume} icon={<TrendingUp size={14} />} />
+      </section>
+
+      {/* GRÁFICO */}
+      <section className="bg-white border border-slate-100 rounded-3xl p-5 mb-6 shadow-sm">
+        <div className="flex items-center justify-between mb-6">
+          <p className="font-bold text-slate-800">Treinos por mês</p>
+          <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded-full font-bold">
+            2026
+          </span>
+        </div>
+
+        <div className="flex items-end gap-3 h-40">
+          {workoutsByMonth.map(item => {
+            const isHighest = item.value === highestValue
+
+            return (
+              <div key={item.month} className="flex flex-col items-center gap-2 w-full group">
+                <div className="w-full relative flex items-end h-full">
+                  <div
+                    className={`w-full rounded-t-lg transition-all duration-500
+                      ${isHighest ? "bg-slate-800" : "bg-slate-200 group-hover:bg-slate-300"}`}
+                    style={{ height: `${item.value * 4}px` }}
+                  />
+                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100">
+                    {item.value}
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">
+                  {item.month}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* PRs */}
+      <section className="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm">
+        <div className="flex items-center gap-2 mb-4 text-slate-800 font-bold">
+          <div className="p-1.5 bg-yellow-50 rounded-lg text-yellow-500">
+            <Trophy size={18} className="fill-yellow-500" />
+          </div>
+          Recordes da semana
+        </div>
+
+        <div className="space-y-3">
+          {weeklyPRs.map(pr => (
+            <div
+              key={pr.exercise}
+              className="flex items-center justify-between p-3 rounded-2xl border border-slate-100 bg-slate-50 hover:bg-white hover:shadow-sm transition-all"
+            >
+              <div>
+                <p className="font-bold text-slate-800 text-sm">{pr.exercise}</p>
+                <p className="text-xs text-slate-400 mt-0.5 font-medium">
+                  {pr.date} • Anterior: {pr.previous}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="text-lg font-black text-slate-800 flex items-center gap-1 justify-end">
+                  {pr.current}
+                  <ArrowUpRight size={14} className="text-lime-500" />
+                </p>
+                <span className="text-[9px] font-bold bg-lime-100 text-lime-700 px-2 py-0.5 rounded-full border border-lime-200">
+                  NOVO PR
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+/* ========== TIPAGEM CORRETA ========== */
+
+interface SummaryCardProps {
+  label: string
+  value: string | number
+  icon: ReactNode
+}
+
+function SummaryCard({ label, value, icon }: SummaryCardProps) {
+  return (
+    <div className="bg-white border border-slate-100 rounded-2xl p-3 shadow-sm flex flex-col justify-between min-h-[80px]">
+      <div className="text-slate-400 mb-1">{icon}</div>
+      <div>
+        <p className="text-lg font-black text-slate-800 leading-none">{value}</p>
+        <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">
+          {label}
+        </p>
+      </div>
     </div>
   )
 }
